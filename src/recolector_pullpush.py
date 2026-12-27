@@ -31,8 +31,14 @@ def recolectar(usuario: str, maximo: int) -> list[dict]:
                   "sort_type": "created_utc"}
         if antes:
             params["before"] = antes
-        r = requests.get(BASE, params=params, timeout=60,
-                         headers={"User-Agent": "moodline/0.1 (proyecto personal)"})
+        try:
+            r = requests.get(BASE, params=params, timeout=60,
+                             headers={"User-Agent": "moodline/0.1 (proyecto personal)"})
+        except requests.exceptions.RequestException as e:
+            # PullPush se cuelga seguido: reintentar la misma pagina.
+            print(f"  error de red ({type(e).__name__}), reintentando en 10 s...")
+            time.sleep(10)
+            continue
         if r.status_code == 429:
             print("  429: limite de PullPush, esperando 30 s...")
             time.sleep(30)
